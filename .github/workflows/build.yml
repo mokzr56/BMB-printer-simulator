@@ -1,0 +1,20 @@
+name: APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o BMB_Simulator_v2.zip
+          mkdir -p ~/.local/share/godot ~/.config/godot build
+          cp -r /root/.local/share/godot/export_templates ~/.local/share/godot/
+          cp /root/.config/godot/editor_settings-4*.tres ~/.config/godot/
+          godot --headless --import
+          godot --headless --export-debug Android build/BMB.apk
+          test -s build/BMB.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BMB-APK
+          path: build/BMB.apk
